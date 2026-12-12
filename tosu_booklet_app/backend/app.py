@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-import pdf_generator
+from pdf_generator import create_pending_pdf
 
 app = Flask(__name__)
 CORS(app)  # フロントエンド（別ポート）からの通信を許可する設定
