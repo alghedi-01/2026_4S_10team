@@ -1,13 +1,173 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>市内企業紹介デジタル冊子システム</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+
+    /* A4紙面プレビュー用スタイル */
+    .a4-sheet {
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      color: #1e293b;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 印刷・PDF一括出力用スタイル */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area,
+      #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: block !important;
+      }
+      .print-page {
+        width: 210mm;
+        height: 296mm;
+        padding: 10mm;
+        box-sizing: border-box;
+        page-break-after: always;
+        break-after: page;
+        background: #ffffff;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 共通ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+          企
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">市内企業紹介デジタル冊子</h1>
+          <p class="text-xs text-slate-500">高校生向け市内企業説明会 ポータル</p>
+        </div>
+      </div>
+
+      <!-- 画面切替ナビゲーション & 接続ステータス -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex bg-slate-100 p-1 rounded-lg text-xs sm:text-sm font-medium" aria-label="画面切り替え">
+          <button type="button" data-route="index" id="nav-index" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
+            高校生向け閲覧
+          </button>
+          <button type="button" data-route="form" id="nav-form" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
+            企業向け入力フォーム
+          </button>
+          <button type="button" data-route="admin" id="nav-admin" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
+            市役所管理者画面
+          </button>
+        </nav>
+
+        <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          ローカルデモ動作中
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ描画領域 -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- 印刷・PDF一括出力用コンテナ（画面上は非表示、印刷時のみA4ページ展開） -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- 4:3 画像トリミングモーダル -->
+  <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-900">写真の切り抜き調整（比率 4:3 固定）</h3>
+        <button type="button" id="crop-cancel-btn" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">枠内の画像をドラッグして位置を調整し、スライダーで拡大・縮小できます。</p>
+      <div class="flex justify-center bg-slate-100 rounded-xl p-3 mb-4 overflow-hidden">
+        <canvas id="crop-canvas" class="rounded-lg shadow-inner cursor-move touch-none max-w-full"></canvas>
+      </div>
+      <div class="flex items-center gap-3 mb-5">
+        <span class="text-xs font-medium text-slate-600 shrink-0">ズーム</span>
+        <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" class="w-full accent-blue-600" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="crop-close-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+          キャンセル
+        </button>
+        <button type="button" id="crop-apply-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs">
+          この範囲で決定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 送信前・個別シートプレビューモーダル -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <h3 id="preview-modal-title" class="text-base font-bold text-slate-900">A4企業紹介シート プレビュー</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" id="preview-print-single-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">
+            このページをPDF保存 / 印刷
+          </button>
+          <button type="button" id="preview-close-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 text-slate-700 hover:bg-slate-300">
+            閉じる
+          </button>
+        </div>
+      </div>
+      <div id="preview-modal-body" class="p-4 sm:p-6 overflow-y-auto bg-slate-200/70 flex justify-center"></div>
+    </div>
+  </div>
+
+  <!-- カスタム確認モーダル（confirm()代替） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-2">確認</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+          キャンセル
+        </button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア（alert()代替） -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- TypeScript メインモジュールの読み込み -->
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>
