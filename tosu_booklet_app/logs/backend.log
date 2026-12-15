@@ -6,4 +6,7 @@ Press CTRL+C to quit
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 145-484-959
-127.0.0.1 - - [13/Dec/2026 01:48:19] "GET /api/public-pdfs HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 14:59:53] "GET /api/public-pdfs HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 15:01:02] "GET /api/public-pdfs HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 15:03:35] "GET /api/admin/pending HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 15:03:39] "GET /api/public-pdfs HTTP/1.1" 200 -
