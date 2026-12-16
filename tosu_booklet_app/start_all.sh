@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ローカルPC上のプロジェクト配置ルート（必要に応じて変更）
-BASE_DIR="/c/Users/michi/Documents/2026_4S_10team/tosu_booklet_app"
+BASE_DIR="C:\Users\user\2026_4S_10team\tosu_booklet_app"
 BACKEND_DIR="$BASE_DIR/backend"
 FRONTEND_DIR="$BASE_DIR/frontend"
 LOG_DIR="$BASE_DIR/logs"

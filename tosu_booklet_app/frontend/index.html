@@ -63,45 +63,13 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- 共通ヘッダー -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
-          企
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">市内企業紹介デジタル冊子</h1>
-          <p class="text-xs text-slate-500">高校生向け市内企業説明会 ポータル</p>
-        </div>
-      </div>
-
-      <!-- 画面切替ナビゲーション & 接続ステータス -->
-      <div class="flex flex-wrap items-center gap-2">
-        <nav class="flex bg-slate-100 p-1 rounded-lg text-xs sm:text-sm font-medium" aria-label="画面切り替え">
-          <button type="button" data-route="index" id="nav-index" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
-            高校生向け閲覧
-          </button>
-          <button type="button" data-route="form" id="nav-form" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
-            企業向け入力フォーム
-          </button>
-          <button type="button" data-route="admin" id="nav-admin" class="nav-link px-3 py-1.5 rounded-md transition cursor-pointer">
-            市役所管理者画面
-          </button>
-        </nav>
-
-        <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          ローカルデモ動作中
-        </span>
-      </div>
-    </div>
-  </header>
+  <!-- 共通ヘッダー（認証状態に応じて動的にメニュー・ログイン情報を描画） -->
+  <header id="global-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs"></header>
 
   <!-- メインコンテンツ描画領域 -->
   <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
 
-  <!-- 印刷・PDF一括出力用コンテナ（画面上は非表示、印刷時のみA4ページ展開） -->
+  <!-- 印刷・PDF一括出力用コンテナ -->
   <div id="print-area" class="hidden"></div>
 
   <!-- 4:3 画像トリミングモーダル -->
@@ -130,7 +98,7 @@
     </div>
   </div>
 
-  <!-- 送信前・個別シートプレビューモーダル -->
+  <!-- A4シートプレビューモーダル -->
   <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
@@ -148,23 +116,43 @@
     </div>
   </div>
 
-  <!-- カスタム確認モーダル（confirm()代替） -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- 管理者用：差し戻し（拒否）理由入力モーダル -->
+  <div id="reject-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
-      <h3 id="confirm-title" class="text-base font-bold text-slate-900 mb-2">確認</h3>
-      <p id="confirm-message" class="text-sm text-slate-600 mb-5"></p>
+      <h3 class="text-base font-bold text-slate-900 mb-1">提出データの拒否（差し戻し）</h3>
+      <p id="reject-target-name" class="text-xs text-slate-500 mb-3"></p>
+      <label class="block text-xs font-bold text-slate-700 mb-1">投稿者への修正指示・差し戻し理由</label>
+      <textarea id="reject-reason-input" rows="3" placeholder="例：企業PRの文字数を調整してください／写真の向きを修正してください" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
       <div class="flex justify-end gap-2">
-        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+        <button type="button" id="reject-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
           キャンセル
         </button>
-        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">
-          実行する
+        <button type="button" id="reject-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">
+          拒否して差し戻す
         </button>
       </div>
     </div>
   </div>
 
-  <!-- トースト通知エリア（alert()代替） -->
+  <!-- 管理者用：パスワード強制リセットモーダル -->
+  <div id="reset-pw-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900 mb-1">パスワード強制リセット</h3>
+      <p id="reset-pw-target-info" class="text-xs text-slate-500 mb-4"></p>
+      <label class="block text-xs font-bold text-slate-700 mb-1">新しい仮パスワード（4文字以上）</label>
+      <input type="text" id="reset-pw-input" placeholder="例：temp2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="reset-pw-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+          キャンセル
+        </button>
+        <button type="button" id="reset-pw-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700">
+          仮パスワードで上書きする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- TypeScript メインモジュールの読み込み -->
