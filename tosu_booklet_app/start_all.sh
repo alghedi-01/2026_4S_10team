@@ -2,7 +2,11 @@
 set -euo pipefail
 
 # ローカルPC上のプロジェクト配置ルート（必要に応じて変更）
+<<<<<<< HEAD
 BASE_DIR="C:\Users\user\2026_4S_10team\tosu_booklet_app"
+=======
+BASE_DIR="/home/ubuntu/tosu_booklet_app/2026_4S_10team/tosu_booklet_app"
+>>>>>>> 3e7a8a02e903924c4669e68761f7719afb0b8033
 BACKEND_DIR="$BASE_DIR/backend"
 FRONTEND_DIR="$BASE_DIR/frontend"
 LOG_DIR="$BASE_DIR/logs"
@@ -21,7 +25,7 @@ mkdir -p "$LOG_DIR"
   # 実際のバックエンド起動コマンドに書き換える
   # 例（Python / Flask・FastAPIなど）: python app.py
   # 例（Node.js）: npm start
-  python app.py
+  python3 app.py
 ) > "$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 

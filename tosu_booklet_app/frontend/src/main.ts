@@ -84,6 +84,7 @@ interface CropState {
 
 const API_BASE = '/api';
 
+
 const JOB_CATEGORIES: readonly string[] = [
   '製造・技術・生産',
   '情報通信・IT・システム',

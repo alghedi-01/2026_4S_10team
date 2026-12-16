@@ -1,4 +1,6 @@
-const API_BASE = 'http://127.0.0.1:5000/api';
+// 変更後
+const API_BASE =
+  import.meta.env.VITE_API_BASE || 'http://163.43.229.46:5000/api';
 
 // 公開済みPDF一覧の取得
 export async function fetchPublicPdfs() {
