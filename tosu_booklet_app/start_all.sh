@@ -21,7 +21,7 @@ mkdir -p "$LOG_DIR"
   # 実際のバックエンド起動コマンドに書き換える
   # 例（Python / Flask・FastAPIなど）: python app.py
   # 例（Node.js）: npm start
-  .venv/bin/python app.py
+  python app.py
 ) > "$LOG_DIR/backend.log" 2>&1 &
 BACKEND_PID=$!
 
