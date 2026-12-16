@@ -2,12 +2,17 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+import os
 
 
 def create_pending_pdf(filepath, company_name, catchphrase, description, contact):
     c = canvas.Canvas(filepath, pagesize=A4)
     width, height = A4
-    font_path = "C:/Windows/Fonts/meiryo.ttc"
+    # Linux（Ubuntu）とWindowsの両方で動くように分岐
+    if os.path.exists("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"):
+        font_path = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+    else:
+        font_path = "C:/Windows/Fonts/meiryo.ttc"
     pdfmetrics.registerFont(TTFont('Meiryo', font_path))
 
     c.setFont("Meiryo", 20)

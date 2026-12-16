@@ -80,9 +80,9 @@ interface CropState {
 // ==================== 定数・初期データ定義 ====================
 
 // 仕様書準拠のFlask APIベースURL（環境変数 VITE_API_BASE があればそちらを優先）
+// 変更後（.env.production の VITE_API_BASE が優先され、未設定時のフォールバックもクラウドIPにする例）
 const API_BASE: string =
-  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE ||
-  'http://127.0.0.1:5000/api';
+  import.meta.env.VITE_API_BASE || 'http://163.43.229.46:5000/api';
 
 const BACKEND_ORIGIN: string = API_BASE.replace(/\/api\/?$/, '');
 

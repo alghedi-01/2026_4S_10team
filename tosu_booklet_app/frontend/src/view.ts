@@ -1,4 +1,9 @@
 import { fetchPublicPdfs, submitCompanyData, fetchPendingRequests, approveRequest, rejectRequest } from './api';
+// ファイル冒頭付近に ORIGIN を定義
+const API_BASE =
+  import.meta.env.VITE_API_BASE || 'http://163.43.229.46:5000/api';
+const BACKEND_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
+
 
 const app = document.getElementById('app')!;
 
@@ -19,7 +24,7 @@ export async function renderIndexPage() {
             <ul class="pdf-list">
                 ${files.length > 0 
                     ? files.map((file: string) => `
-                        <li><a href="http://127.0.0.1:5000/view/${file}" target="_blank" class="pdf-link">📄 ${file.replace('_紹介シート.pdf', '')} の紹介シート</a></li>
+                        <li><a href="${BACKEND_ORIGIN}/view/${file}" target="_blank" class="pdf-link">📄 ${file.replace('_紹介シート.pdf', '')} の紹介シート</a></li>
                       `).join('')
                     : '<p class="no-data">現在、公開されている企業紹介PDFはありません。</p>'
                 }
@@ -92,8 +97,7 @@ export async function renderAdminPage() {
                     ? items.map((item: any) => `
                         <tr>
                             <td><strong>${item.company_name}</strong></td>
-                            <td><a href="http://127.0.0.1:5000/admin/view/${item.filename}" target="_blank" class="btn btn-info">🔍 PDFプレビュー</a></td>
-                            <td>
+                            <td><a href="${BACKEND_ORIGIN}/admin/view/${item.filename}" target="_blank" class="btn btn-info">🔍 PDFプレビュー</a></td>
                                 <button class="btn btn-success approve-btn" data-filename="${item.filename}">承認して公開</button>
                                 <button class="btn btn-danger reject-btn" data-filename="${item.filename}">却下</button>
                             </td>
