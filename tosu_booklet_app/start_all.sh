@@ -8,9 +8,9 @@ FRONTEND_DIR="$BASE_DIR/frontend"
 LOG_DIR="$BASE_DIR/logs"
 
 # ローカル実行用のホスト・ポート設定（必要に応じて変更）
-BACKEND_HOST="127.0.0.1"
+BACKEND_HOST="0.0.0.0"
 BACKEND_PORT="5000"
-FRONTEND_HOST="localhost"
+FRONTEND_HOST="0.0.0.0"
 FRONTEND_PORT="3000"
 
 mkdir -p "$LOG_DIR"
