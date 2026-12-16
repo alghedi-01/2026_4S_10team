@@ -2,15 +2,15 @@
 set -euo pipefail
 
 # ローカルPC上のプロジェクト配置ルート（必要に応じて変更）
-BASE_DIR="/home/ubuntu/tosu_booklet_app/2026_4S_10team/tosu_booklet_app"
+BASE_DIR="/home/ubuntu/tosu_booklet_app/2026_4S_10team/tosu_booklet_app" #自分のパスに変更
 BACKEND_DIR="$BASE_DIR/backend"
 FRONTEND_DIR="$BASE_DIR/frontend"
 LOG_DIR="$BASE_DIR/logs"
 
 # ローカル実行用のホスト・ポート設定（必要に応じて変更）
-BACKEND_HOST="0.0.0.0"
+BACKEND_HOST="0.0.0.0" #127.0.0.1
 BACKEND_PORT="5000"
-FRONTEND_HOST="0.0.0.0"
+FRONTEND_HOST="0.0.0.0" #localhost
 FRONTEND_PORT="3000"
 
 mkdir -p "$LOG_DIR"
