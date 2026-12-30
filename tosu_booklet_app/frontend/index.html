@@ -5,6 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>市内企業紹介デジタル冊子システム</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // メインカラー（ディープティール）定義：primary-* クラスを全画面で有効化
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            },
+          },
+        },
+      },
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -13,51 +37,264 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
     }
 
-    /* A4紙面プレビュー用スタイル */
+    /* Tailwind読み込み遅延・オフライン時でもモーダル等の非表示を保証 */
+    .hidden {
+      display: none !important;
+    }
+
+    /* スマホでA4プレビューを枠内横スクロールにするラッパー */
+    .a4-preview-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* A4紙面プレビュー（画面表示：cqwでA4実寸比率のまま縮小・拡大） */
     .a4-sheet {
       width: 100%;
+      min-width: 460px;
       aspect-ratio: 210 / 297;
+      container-type: inline-size;
       background: #ffffff;
       color: #1e293b;
       box-sizing: border-box;
+      padding: 4.0cqw 4.76cqw 3.8cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35cqw;
+      overflow: hidden;
+    }
+
+    .a4-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.7cqw solid #0f766e;
+      padding-bottom: 1.2cqw;
+      min-height: 6.9cqw;
+      gap: 2cqw;
+    }
+    .a4-city-name {
+      font-size: 2.55cqw;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .a4-city-url {
+      font-size: 1.32cqw;
+      color: #64748b;
+      line-height: 1.25;
+      margin-top: 0.35cqw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .a4-category-pill {
+      padding: 0.85cqw 2.4cqw;
+      border-radius: 9999px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 1.48cqw;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .a4-top-row {
+      display: grid;
+      grid-template-columns: 1fr 28.57cqw;
+      gap: 1.67cqw;
+      align-items: stretch;
+      height: 21.43cqw; /* 60mm x 45mm = 正確な4:3 */
+      flex-shrink: 0;
+    }
+    .a4-photo-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 0.9cqw;
+      overflow: hidden;
+      border: 0.35cqw solid #cbd5e1;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 1.35cqw;
+      text-align: center;
+    }
+    .a4-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .a4-box {
+      border: 0.35cqw solid #cbd5e1;
+      border-radius: 0.9cqw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #ffffff;
+    }
+    .a4-box-header {
+      background: #f0fdfa;
+      color: #115e59;
+      border-bottom: 0.25cqw solid #cbd5e1;
+      padding: 0.62cqw 1.6cqw;
+      font-size: 1.5cqw;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 0.85cqw;
+      flex-shrink: 0;
+    }
+    .a4-box-header::before {
+      content: '';
+      display: inline-block;
+      width: 0.52cqw;
+      height: 1.6cqw;
+      background: #0f766e;
+      border-radius: 0.2cqw;
+      flex-shrink: 0;
+    }
+    .a4-company-body {
+      padding: 1.0cqw 1.6cqw 0.9cqw;
+      flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 0.7cqw;
+      min-height: 0;
+    }
+    .a4-company-info-text {
+      flex: 1;
+      font-size: 1.42cqw;
+      line-height: 1.38;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+    }
+    .a4-company-meta {
+      font-size: 1.32cqw;
+      color: #1e293b;
+      line-height: 1.32;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28cqw;
+      border-top: 0.22cqw solid #e2e8f0;
+      padding-top: 0.55cqw;
+      flex-shrink: 0;
     }
 
-    /* 印刷・PDF一括出力用スタイル */
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #print-area,
-      #print-area * {
-        visibility: visible;
-      }
-      #print-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        display: block !important;
-      }
-      .print-page {
-        width: 210mm;
-        height: 296mm;
-        padding: 10mm;
-        box-sizing: border-box;
-        page-break-after: always;
-        break-after: page;
-        background: #ffffff;
-      }
-      .print-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      @page {
-        size: A4 portrait;
-        margin: 0;
-      }
+    /* 4つの文章セクション（目安字数比率 150 : 300 : 300 : 200 に合わせてA4余白を使い切る） */
+    .a4-sections {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.24cqw;
+      min-height: 0;
+    }
+    .a4-box-appeal { flex: 28 1 0%; }
+    .a4-box-job    { flex: 44.5 1 0%; }
+    .a4-box-skills { flex: 44.5 1 0%; }
+    .a4-box-senior { flex: 33.5 1 0%; }
+    .a4-box-body {
+      flex: 1;
+      padding: 1.0cqw 1.55cqw;
+      font-size: 1.54cqw;
+      line-height: 1.4;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+    }
+
+    /* 労働条件テーブル（6項目） */
+    .a4-labor-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 1.35cqw;
+      flex-shrink: 0;
+    }
+    .a4-labor-table th,
+    .a4-labor-table td {
+      border: 0.3cqw solid #cbd5e1;
+      padding: 0.72cqw 1.2cqw;
+      vertical-align: middle;
+      line-height: 1.25;
+    }
+    .a4-labor-table th {
+      background: #f1f5f9;
+      text-align: left;
+      font-weight: 700;
+      color: #1e293b;
+      width: 26.3%;
+    }
+    .a4-labor-table td {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 500;
+      width: 23.7%;
+    }
+    .a4-labor-note {
+      display: block;
+      font-size: 1.04cqw;
+      font-weight: 400;
+      color: #64748b;
+      margin-top: 0.2cqw;
+    }
+    .a4-salary-val {
+      font-size: 1.62cqw;
+      font-weight: 700;
+    }
+
+    /* 採用・定着実績テーブル */
+    .a4-history-wrap {
+      flex-shrink: 0;
+    }
+    .a4-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 1.36cqw;
+      text-align: center;
+    }
+    .a4-history-table th,
+    .a4-history-table td {
+      border: 0.3cqw solid #cbd5e1;
+      padding: 0.62cqw 1.1cqw;
+      line-height: 1.2;
+    }
+    .a4-history-table thead th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .a4-history-table tbody th {
+      background: #f8fafc;
+      color: #1e293b;
+      text-align: left;
+      font-weight: 600;
+    }
+    .a4-history-table tbody td {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .a4-footnote {
+      text-align: right;
+      font-size: 1.18cqw;
+      color: #64748b;
+      margin-top: 0.45cqw;
+      line-height: 1.1;
     }
   </style>
 </head>
@@ -69,12 +306,9 @@
   <!-- メインコンテンツ描画領域 -->
   <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
 
-  <!-- 印刷・PDF一括出力用コンテナ -->
-  <div id="print-area" class="hidden"></div>
-
   <!-- 4:3 画像トリミングモーダル -->
-  <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl">
+  <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-5 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
         <h3 class="text-base font-bold text-slate-900">写真の切り抜き調整（比率 4:3 固定）</h3>
         <button type="button" id="crop-cancel-btn" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-2">&times;</button>
@@ -85,13 +319,13 @@
       </div>
       <div class="flex items-center gap-3 mb-5">
         <span class="text-xs font-medium text-slate-600 shrink-0">ズーム</span>
-        <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" class="w-full accent-blue-600" />
+        <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" class="w-full accent-primary-700" />
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" id="crop-close-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
           キャンセル
         </button>
-        <button type="button" id="crop-apply-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs">
+        <button type="button" id="crop-apply-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-primary-700 hover:bg-primary-800 shadow-sm">
           この範囲で決定
         </button>
       </div>
@@ -99,54 +333,87 @@
   </div>
 
   <!-- A4シートプレビューモーダル -->
-  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
-        <h3 id="preview-modal-title" class="text-base font-bold text-slate-900">A4企業紹介シート プレビュー</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" id="preview-print-single-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">
-            このページをPDF保存 / 印刷
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50">
+        <h3 id="preview-modal-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">A4企業紹介シート プレビュー</h3>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="preview-open-pdf-btn" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-primary-700 text-white hover:bg-primary-800 cursor-pointer whitespace-nowrap">
+            実際のPDFを開く
           </button>
-          <button type="button" id="preview-close-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 text-slate-700 hover:bg-slate-300">
+          <button type="button" id="preview-download-pdf-btn" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-primary-300 text-primary-800 hover:bg-primary-50 cursor-pointer whitespace-nowrap">
+            PDF保存
+          </button>
+          <button type="button" id="preview-close-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer whitespace-nowrap">
             閉じる
           </button>
         </div>
       </div>
-      <div id="preview-modal-body" class="p-4 sm:p-6 overflow-y-auto bg-slate-200/70 flex justify-center"></div>
+      <div id="preview-modal-body" class="p-3 sm:p-6 overflow-y-auto bg-slate-200/70 flex items-start justify-center"></div>
     </div>
   </div>
 
   <!-- 管理者用：差し戻し（拒否）理由入力モーダル -->
-  <div id="reject-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="reject-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
-      <h3 class="text-base font-bold text-slate-900 mb-1">提出データの拒否（差し戻し）</h3>
-      <p id="reject-target-name" class="text-xs text-slate-500 mb-3"></p>
-      <label class="block text-xs font-bold text-slate-700 mb-1">投稿者への修正指示・差し戻し理由</label>
-      <textarea id="reject-reason-input" rows="3" placeholder="例：企業PRの文字数を調整してください／写真の向きを修正してください" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+      <h3 class="text-base font-bold text-slate-900 mb-1">提出データの差し戻し（拒否）</h3>
+      <p id="reject-target-name" class="text-xs font-bold text-slate-600 mb-3"></p>
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-700 mb-1">修正依頼・差し戻し理由</label>
+        <textarea id="reject-reason-input" rows="3" placeholder="例：連絡先の電話番号を記入のうえ再提出してください。" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+      </div>
       <div class="flex justify-end gap-2">
-        <button type="button" id="reject-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+        <button type="button" id="reject-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
           キャンセル
         </button>
-        <button type="button" id="reject-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700">
-          拒否して差し戻す
+        <button type="button" id="reject-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">
+          差し戻しを実行する
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 管理者用：パスワード強制リセットモーダル -->
-  <div id="reset-pw-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- 管理者用：アカウント情報（ID・所属名・パスワード）変更モーダル -->
+  <div id="edit-user-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
-      <h3 class="text-base font-bold text-slate-900 mb-1">パスワード強制リセット</h3>
-      <p id="reset-pw-target-info" class="text-xs text-slate-500 mb-4"></p>
-      <label class="block text-xs font-bold text-slate-700 mb-1">新しい仮パスワード（4文字以上）</label>
-      <input type="text" id="reset-pw-input" placeholder="例：temp2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+      <h3 class="text-base font-bold text-slate-900 mb-1">アカウント情報の変更（ID・パスワード）</h3>
+      <p id="edit-user-target-info" class="text-xs text-slate-500 mb-4"></p>
+      <div class="space-y-3 mb-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ログインID <span class="text-rose-600">*</span></label>
+          <input type="text" id="edit-user-login-id" placeholder="新しいログインID" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">所属・企業名</label>
+          <input type="text" id="edit-user-company-name" placeholder="所属・企業名" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">新しいパスワード（4文字以上）</label>
+          <input type="text" id="edit-user-password" placeholder="変更する場合のみ入力（空欄なら維持）" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+        </div>
+      </div>
       <div class="flex justify-end gap-2">
-        <button type="button" id="reset-pw-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">
+        <button type="button" id="edit-user-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
           キャンセル
         </button>
-        <button type="button" id="reset-pw-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700">
-          仮パスワードで上書きする
+        <button type="button" id="edit-user-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-primary-700 hover:bg-primary-800 cursor-pointer">
+          変更を保存する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理者用：企業アカウント削除確認モーダル -->
+  <div id="delete-user-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <h3 class="text-base font-bold text-rose-700 mb-2">企業アカウントの削除確認</h3>
+      <p id="delete-user-target-info" class="text-sm text-slate-700 leading-relaxed mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="delete-user-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+          キャンセル
+        </button>
+        <button type="button" id="delete-user-confirm-btn" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">
+          データベースから削除する
         </button>
       </div>
     </div>
